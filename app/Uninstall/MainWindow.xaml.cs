@@ -26,6 +26,11 @@ public partial class MainWindow : Window
         try
         {
             Uninstall();
+
+            var dir = Path.GetDirectoryName(Environment.ProcessPath);
+            if (dir is not null && !IsWritable(dir))
+                Status.Text = "Folder instalasi butuh izin administrator — sisa folder mungkin perlu dihapus manual.";
+
             CancelBtn.IsEnabled = false;
             GoBtn.IsEnabled = false;
             GoBtn.Content = "Menghapus…";
@@ -86,6 +91,19 @@ public partial class MainWindow : Window
             if (Directory.Exists(cfg)) Directory.Delete(cfg, recursive: true);
         }
         catch { }
+    }
+
+    /// <summary>Apakah folder bisa ditulis (probe)? false = self-delete akan gagal.</summary>
+    private static bool IsWritable(string dir)
+    {
+        try
+        {
+            var probe = Path.Combine(dir, ".allsense-uninstall-probe");
+            File.WriteAllText(probe, "");
+            File.Delete(probe);
+            return true;
+        }
+        catch { return false; }
     }
 
     /// <summary>Hapus folder instalasi (termasuk dirinya sendiri) setelah proses ini keluar.</summary>

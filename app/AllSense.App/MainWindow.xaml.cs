@@ -364,8 +364,9 @@ public partial class MainWindow : Window
     private void UpdateScreenInfo()
     {
         var (w, h, hz) = NativeInterop.GetDisplayMode();
-        if (hz > 0) RefreshText.Text = $"{hz} Hz";
-        if (w > 0) ResText.Text = $"{w} × {h}";
+        // Selalu tulis: tampilkan "—" bila tidak terbaca, hindari nilai stale tertinggal.
+        RefreshText.Text = hz > 0 ? $"{hz} Hz" : "—";
+        ResText.Text = w > 0 ? $"{w} × {h}" : "—";
     }
 
     // ---------- battery ----------
@@ -440,7 +441,7 @@ public partial class MainWindow : Window
 
     // ---------- sinkronkan slider dengan perubahan hardware eksternal (Fn/OS) ----------
     private bool _syncBusy;
-    private int _hwCounter;
+    private int _hwCounter = -1; // -1 → refresh pertama langsung baca brightness
 
     private async void RefreshHardwareState()
     {

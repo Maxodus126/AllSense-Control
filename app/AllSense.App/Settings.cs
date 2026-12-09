@@ -16,7 +16,6 @@ public sealed class UserSettings
     public bool AutoPowerOnBattery { get; set; } = true;
     public bool RunAtStartup { get; set; }
     public int LowBatteryThreshold { get; set; } = 20;
-    public string UpdateUrl { get; set; } = "";
     public string HotkeyToggle { get; set; } = "Ctrl+Alt+A";
     public string HotkeyCycle { get; set; } = "Ctrl+Alt+M";
 

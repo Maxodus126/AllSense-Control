@@ -67,6 +67,15 @@ public partial class MainWindow : Window
 
     private async void GoInstall_Click(object sender, RoutedEventArgs e)
     {
+        // Peringatan dulu bila AllSense sedang berjalan (akan di-kill untuk timpa file).
+        if (Process.GetProcessesByName("AllSense").Length > 0)
+        {
+            var r = System.Windows.MessageBox.Show(
+                "AllSense Control sedang berjalan.\nAplikasi akan ditutup dulu sebelum dipasang ulang.\n\nLanjutkan?",
+                "AllSense Setup", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (r != MessageBoxResult.Yes) return;
+        }
+
         ShowStep(StepProgress);
         var ok = await DoInstall(PathBox.Text.Trim());
         ShowStep(ok ? StepDone : StepConfirm);
@@ -165,7 +174,7 @@ public partial class MainWindow : Window
             using var key = Registry.CurrentUser.CreateSubKey(
                 @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AllSense Control");
             key?.SetValue("DisplayName", "AllSense Control");
-            key?.SetValue("DisplayVersion", "2.1.0");
+            key?.SetValue("DisplayVersion", typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.0.0");
             key?.SetValue("Publisher", "Maxodus");
             key?.SetValue("DisplayIcon", target + ",0");
             key?.SetValue("UninstallString", "\"" + uninstTarget + "\"");

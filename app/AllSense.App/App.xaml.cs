@@ -15,8 +15,10 @@ public partial class App : System.Windows.Application
     {
         try
         {
-            File.AppendAllText(Path.Combine(LocalDir, "op.log"),
-                $"[{DateTime.Now:u}] {message}\n");
+            var log = Path.Combine(LocalDir, "op.log");
+            // Rotasi: jangan biarkan op.log tumbuh tanpa batas (tray app hidup berbulan-bulan).
+            try { if (File.Exists(log) && new FileInfo(log).Length > 512 * 1024) File.Delete(log); } catch { }
+            File.AppendAllText(log, $"[{DateTime.Now:u}] {message}\n");
         }
         catch { }
     }

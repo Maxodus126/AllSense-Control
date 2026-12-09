@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading;
@@ -17,7 +18,7 @@ public sealed record UpdateInfo(string Version, string Url, string Sha256);
 /// </summary>
 public static class Updater
 {
-    public const string CurrentVersion = "2.1.0";
+    public static string CurrentVersion { get; } = FormatVersion(Assembly.GetExecutingAssembly().GetName().Version);
     private const string Repo = "Maxodus126/AllSense-Control";
     private const string LatestUrl = $"https://api.github.com/repos/{Repo}/releases/latest";
 
@@ -107,6 +108,9 @@ public static class Updater
         }
         return null;
     }
+
+    private static string FormatVersion(Version? v) =>
+        v is null ? "0.0.0" : $"{v.Major}.{v.Minor}.{v.Build}";
 
     public static bool IsNewer(string latestVersion)
     {
@@ -256,7 +260,9 @@ public static class Updater
             "if errorlevel 1 exit /b 1\r\n" +
             "del /q \"%SRC%\"\r\n" +
             "start \"\" \"%DST%\"\r\n" +
-            "ping -n 7 127.0.0.1 >nul\r\n" +
+            // Tunggu ~11 dtk (ping -n 12): cold-start WPF single-file bisa
+            // melewati 6 dtk di disk lambat; jangan rollback versi sehat.
+            "ping -n 12 127.0.0.1 >nul\r\n" +
             "tasklist /FI \"IMAGENAME eq AllSense.exe\" | find /I \"AllSense.exe\" >nul || (\r\n" +
             "  copy /y \"%BAK%\" \"%DST%\" >nul\r\n" +
             "  start \"\" \"%DST%\"\r\n" +

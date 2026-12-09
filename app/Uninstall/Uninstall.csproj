@@ -9,6 +9,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Uninstall</AssemblyName>
     <RootNamespace>AllSenseUninstall</RootNamespace>
+    <Version>2.1.1</Version>
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <PlatformTarget>x64</PlatformTarget>
     <SelfContained>true</SelfContained>
